@@ -355,6 +355,12 @@
     font-size: 13px;
   }
   .modal-btn-danger { background: #b4341a; color: #fff; }
+  .unsent-del-all { display: block; text-align: left; font-size: 14px; margin: 4px 2px 8px; }
+  .unsent-del-row { display: flex; align-items: center; gap: 10px; width: 100%; cursor: pointer; }
+  .unsent-del-row input, .unsent-del-all input { width: 22px; height: 22px; flex: none; vertical-align: middle; }
+  .unsent-del-row .hist-item-name { flex: 1; text-align: left; }
+  .unsent-del-btn { width: 100%; border: 0; border-radius: 10px; padding: 13px; font-size: 15px; font-weight: 700; font-family: inherit; margin: 8px 0; }
+  .unsent-del-btn:disabled { background: #ccc; color: #666; }
   .hist-box { max-width: 420px; max-height: 80vh; overflow-y: auto; }
   .hist-title { font-size: 16px; font-weight: 700; margin: 0 0 8px; }
   .hist-note { font-size: 12px; color: #777; margin: 0 0 10px; }
@@ -471,6 +477,7 @@
 <div id="topMenuPanel" class="top-menu-panel">
   <button id="topHistoryBtn">過去の記録</button>
   <button id="unsentBtn">未送信データの確認</button>
+  <button id="unsentDeleteBtn">未送信データの削除</button>
   <button id="nippouTopBtn">収集日報を入力</button>
   <div class="admin-addr-box">
     アップロード先
@@ -1318,7 +1325,7 @@ function dateKeyOf(d){
   return d.getFullYear() + "-" + String(d.getMonth() + 1).padStart(2, "0") + "-" + String(d.getDate()).padStart(2, "0");
 }
 
-function collectUnsentDays(){
+function collectUnsentDays(allDays){
   let names = {};
   try { names = JSON.parse(localStorage.getItem("gomi_course_names") || "{}"); } catch (e) {}
   const cutoff = new Date();
@@ -1332,8 +1339,8 @@ function collectUnsentDays(){
     if (!m) continue;
     const courseId = m[1];
     const date = m[2];
-    if (/^(saved|v|cb|ct|cv|veh)_/.test(courseId)) continue;
-    if (date >= todayKey || date < cutoffKey) continue;
+    if (/^(saved|v|cb|ct|cv|cbf|veh|sveh)_/.test(courseId)) continue;
+    if (date >= todayKey || (!allDays && date < cutoffKey)) continue;
     if (localStorage.getItem("gomi_saved_" + courseId + "_" + date) === "1") continue;
     let recs = {};
     try { recs = JSON.parse(localStorage.getItem(key) || "{}"); } catch (e) {}
@@ -1375,6 +1382,87 @@ function openUnsentList(){
     });
     box.appendChild(ul);
   }
+  box.appendChild(histActions(overlay, null));
+}
+
+// 未送信データの削除: このタブレットに残っている、送っていない過去の日の記録を、選んで消す。
+// 今日の記録は(作業中のため)出さない。消した直後は「元に戻す」で戻せる。
+function unsentKeysOf(item){
+  return ["", "v_", "cb_", "ct_", "cv_", "cbf_", "veh_", "sveh_", "saved_"].map(p => "gomi_" + p + item.courseId + "_" + item.date);
+}
+function openUnsentDelete(){
+  const overlay = document.createElement("div");
+  overlay.className = "modal-overlay";
+  const box = document.createElement("div");
+  box.className = "modal-box hist-box";
+  overlay.appendChild(box);
+  overlay.addEventListener("click", (e) => { if (e.target === overlay) overlay.remove(); });
+  document.body.appendChild(overlay);
+
+  box.appendChild(histTitle("未送信データの削除"));
+  const items = collectUnsentDays(true);
+  if (items.length === 0) {
+    box.appendChild(histNote("未送信のデータはありません。"));
+    box.appendChild(histActions(overlay, null));
+    return;
+  }
+  box.appendChild(histNote("消したいものにチェックを入れてください。消すと、このタブレットから記録がなくなり、管理PCには送れなくなります。"));
+  const allLabel = document.createElement("label");
+  allLabel.className = "unsent-del-all";
+  const allCheck = document.createElement("input");
+  allCheck.type = "checkbox";
+  allLabel.appendChild(allCheck);
+  allLabel.appendChild(document.createTextNode(" すべて選ぶ"));
+  box.appendChild(allLabel);
+  const ul = document.createElement("ul");
+  ul.className = "hist-list";
+  const checks = items.map(item => {
+    const li = document.createElement("li");
+    li.className = "hist-item";
+    const label = document.createElement("label");
+    label.className = "unsent-del-row";
+    const cb = document.createElement("input");
+    cb.type = "checkbox";
+    const name = document.createElement("span");
+    name.className = "hist-item-name";
+    name.textContent = item.name;
+    const sub = document.createElement("span");
+    sub.className = "hist-item-sub";
+    sub.textContent = histDateLabel(item.date);
+    label.appendChild(cb); label.appendChild(name); label.appendChild(sub);
+    li.appendChild(label);
+    ul.appendChild(li);
+    return cb;
+  });
+  box.appendChild(ul);
+  const delBtn = document.createElement("button");
+  delBtn.type = "button";
+  delBtn.className = "modal-btn-danger unsent-del-btn";
+  const refresh = () => {
+    const n = checks.filter(c => c.checked).length;
+    delBtn.disabled = n === 0;
+    delBtn.textContent = n === 0 ? "削除するものを選んでください" : "選んだ " + n + " 件を削除する";
+    allCheck.checked = n === checks.length;
+  };
+  checks.forEach(c => c.addEventListener("change", refresh));
+  allCheck.addEventListener("change", () => { checks.forEach(c => { c.checked = allCheck.checked; }); refresh(); });
+  refresh();
+  delBtn.addEventListener("click", () => {
+    const picked = items.filter((item, i) => checks[i].checked);
+    const list = picked.slice(0, 8).map(i => histDateLabel(i.date) + " " + i.name).join("\n") + (picked.length > 8 ? "\nほか " + (picked.length - 8) + " 件" : "");
+    if (!confirm("次の未送信データを削除します。よろしいですか？\n\n" + list)) return;
+    const backup = {};
+    picked.forEach(item => unsentKeysOf(item).forEach(k => {
+      const v = localStorage.getItem(k);
+      if (v !== null) { backup[k] = v; localStorage.removeItem(k); }
+    }));
+    overlay.remove();
+    showHistToast(picked.length + " 件を削除しました", "元に戻す", () => {
+      Object.keys(backup).forEach(k => { try { localStorage.setItem(k, backup[k]); } catch (e) {} });
+      showHistToast("元に戻しました", null, null);
+    });
+  });
+  box.appendChild(delBtn);
   box.appendChild(histActions(overlay, null));
 }
 
@@ -1433,6 +1521,10 @@ document.getElementById("nippouTopBtn").addEventListener("click", () => {
   const qs = params.toString();
   history.replaceState(null, "", location.pathname + (qs ? "?" + qs : "") + location.hash);
 })();
+document.getElementById("unsentDeleteBtn").addEventListener("click", () => {
+  topMenuPanel.classList.remove("open");
+  openUnsentDelete();
+});
 document.getElementById("unsentBtn").addEventListener("click", () => {
   topMenuPanel.classList.remove("open");
   openUnsentList();
