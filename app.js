@@ -1655,3 +1655,6 @@ if (stations.length > 0 && !getVehicleFor(todayDateStr())) showVehicleModal();
     } catch (e) {}
   };
 })();
+
+// 全画面ボタン(fullscreen.js)を読み込む
+(function(){ var me = document.currentScript; if (!me || !me.src) return; var s = document.createElement("script"); s.src = me.src.replace(/app\.js.*$/, "fullscreen.js?v=1"); document.body.appendChild(s); })();
