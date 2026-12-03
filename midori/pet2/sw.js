@@ -1,6 +1,6 @@
 const CACHE_NAME = "gomi-app-midori-pet2-1792739788";
 const CACHE_PREFIX = "gomi-app-midori-pet2-";
-const ASSETS = ["./", "index.html", "manifest.json", "icon.png", "../../style.css?v=1796341597", "../../app.js?v=1796341597", "../../pet-icon.png"];
+const ASSETS = ["./", "index.html", "manifest.json", "icon.png", "../../style.css?v=1796342087", "../../app.js?v=1796342087", "../../pet-icon.png"];
 
 self.addEventListener("install", (event) => {
   event.waitUntil(

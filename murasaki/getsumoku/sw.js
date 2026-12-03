@@ -1,6 +1,6 @@
 const CACHE_NAME = "gomi-app-murasaki-getsumoku-1789951379";
 const CACHE_PREFIX = "gomi-app-murasaki-getsumoku-";
-const ASSETS = ["./", "index.html", "manifest.json", "icon.png", "../../style.css?v=1796341597", "../../app.js?v=1796341597"];
+const ASSETS = ["./", "index.html", "manifest.json", "icon.png", "../../style.css?v=1796342087", "../../app.js?v=1796342087"];
 const NETWORK_TIMEOUT_MS = 3000;
 
 self.addEventListener("install", (event) => {

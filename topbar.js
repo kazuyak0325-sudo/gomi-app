@@ -1,5 +1,5 @@
 // コース画面で下へスクロールして見出しが隠れたら、上に細い帯を出して
-// 「車両番号・完了数・時刻・電池残量・圏外」(タブレットは全画面ボタンも)を見えるままにする。
+// 「車両番号・完了数・時刻・電池残量・圏外・メニュー(☰)」(タブレットは全画面ボタンも)を見えるままにする。
 (function () {
   var header = document.querySelector('header');
   var progress = document.getElementById('progress');
@@ -15,13 +15,15 @@
     + '#tbProgress{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;text-align:center}'
     + '#tbOff{background:#d32f2f;color:#fff;border-radius:8px;padding:2px 8px;text-shadow:none}'
     + '#tbFs{width:40px;padding:0!important;display:none;align-items:center;justify-content:center}'
+    + '#tbMenu{width:40px;padding:0!important;font-size:20px!important}'
+    + '.menu-panel.from-bar{position:fixed;top:calc(52px + env(safe-area-inset-top, 0px));right:8px;max-height:calc(100vh - 64px);overflow:auto;z-index:30}'
     + '@media (max-width:420px){#topBar{font-size:14px;gap:6px}}';
   document.head.appendChild(st);
 
   var bar = document.createElement('div'); bar.id = 'topBar';
   bar.innerHTML = '<button type="button" id="tbVehicle"></button><span id="tbProgress"></span>'
     + '<span id="tbOff" style="display:none">圏外</span><span id="tbTime"></span><span id="tbBattery"></span>'
-    + '<button type="button" id="tbFs"></button>';
+    + '<button type="button" id="tbFs"></button><button type="button" id="tbMenu" aria-label="メニュー">☰</button>';
   document.body.appendChild(bar);
   var el = function (id) { return document.getElementById(id); };
 
@@ -29,11 +31,24 @@
   el('tbVehicle').addEventListener('click', function () { var b = el('vehicleBtn'); if (b) b.click(); });
   el('tbFs').addEventListener('click', function (e) { e.stopPropagation(); var b = el('bFs'); if (b) b.click(); setTimeout(draw, 300); });
 
+  // ☰: 見出しのメニューを、帯の下に開く(見出しは画面の外にあるため)
+  function panelOf() { return header.querySelector('.menu-panel'); }
+  function leaveBarMenu() { var p = panelOf(); if (p && p.classList.contains('from-bar')) { p.classList.remove('from-bar'); p.classList.remove('open'); } }
+  el('tbMenu').addEventListener('click', function (e) {
+    e.stopPropagation();
+    var p = panelOf(); if (!p) return;
+    var open = !(p.classList.contains('open') && p.classList.contains('from-bar'));
+    p.classList.toggle('open', open); p.classList.toggle('from-bar', open);
+  });
+  var headerToggle = header.querySelector('.menu-toggle');
+  if (headerToggle) headerToggle.addEventListener('click', function () { var p = panelOf(); if (p) p.classList.remove('from-bar'); }, true);
+
   var battery = null;
   function draw() {
     if (!bar.classList.contains('on')) return;
     var v = el('vehicleBtn');
     el('tbVehicle').style.display = v ? '' : 'none';
+    el('tbMenu').style.display = panelOf() ? '' : 'none';
     if (v) el('tbVehicle').textContent = v.textContent;
     var m = progress.textContent.match(/\d+\s*\/\s*\d+\s*完了/);
     el('tbProgress').textContent = m ? m[0] : '';
@@ -50,6 +65,7 @@
     // 見出しの上の段(戻る・車両・メニュー)が見えなくなったら帯を出す
     var top = el('hdrTop') || header;
     bar.classList.toggle('on', top.getBoundingClientRect().bottom <= 0);
+    if (!bar.classList.contains('on')) leaveBarMenu();
     draw();
   }
   window.addEventListener('scroll', check, { passive: true });

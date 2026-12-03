@@ -1,6 +1,6 @@
 const CACHE_NAME = "gomi-app-pink-pet1-1790223186";
 const CACHE_PREFIX = "gomi-app-pink-pet1-";
-const ASSETS = ["./", "index.html", "manifest.json", "icon.png", "../../style.css?v=1796341597", "../../app.js?v=1796341597", "../../pet-icon.png"];
+const ASSETS = ["./", "index.html", "manifest.json", "icon.png", "../../style.css?v=1796342087", "../../app.js?v=1796342087", "../../pet-icon.png"];
 const NETWORK_TIMEOUT_MS = 3000;
 
 self.addEventListener("install", (event) => {
