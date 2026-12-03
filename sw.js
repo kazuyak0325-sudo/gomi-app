@@ -1,6 +1,6 @@
-const CACHE_NAME = "gomi-app-top-v7";
+const CACHE_NAME = "gomi-app-top-v8";
 const CACHE_PREFIX = "gomi-app-top-";
-const ASSETS = ["./", "index.html", "icon.png", "nippou-test/", "nippou-test/index.html"];
+const ASSETS = ["./", "index.html", "icon.png", "nippou-test/", "nippou-test/index.html", "fullscreen.js?v=2"];
 const NETWORK_TIMEOUT_MS = 3000;
 
 self.addEventListener("install", (event) => {
