@@ -1,3 +1,6 @@
+// 青コースのページには目印を付ける(収集済みの色を、style.cssで青コース用の濃い色にする)
+if (typeof COURSE_ID === "string" && COURSE_ID.indexOf("ao-") === 0) document.body.classList.add("course-ao");
+
 let tapAudioCtx = null;
 function playTapSound(){
   try {

@@ -259,6 +259,11 @@ main {
 .item.group-a { background: #e3f6e9; border-color: #81c995; }
 .item.group-b { background: #e3eefc; border-color: #90caf9; }
 .item.done { background: var(--surface-done); }
+/* 青コース: 収集済みがひと目で分かるように、濃い水色＋青い枠にする(社員の要望) */
+body.course-ao .item.done { background: #90c4fb; border-color: #1565c0; box-shadow: inset 0 0 0 1px #1565c0; }
+body.course-ao .item.done .no,
+body.course-ao .item.done small,
+body.course-ao .item.done .time.filled { color: #0b3d77; }
 
 .row-main { display: flex; align-items: center; gap: 4px; }
 .no {
