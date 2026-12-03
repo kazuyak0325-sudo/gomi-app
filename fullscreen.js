@@ -1,9 +1,29 @@
 // 全画面ボタン（ごみ収集ナビと同じ形）。タブレット・パソコンだけ、☰の左に出す。
 // 下のタスクバーや上の時計の帯を隠して、画面を広く使う。対応していない端末(iPhone)や画面の小さい端末では出さない。
-// 画面を切り替える(コースを開く・戻る)と、全画面はいったん解除される。
+// 画面を切り替える(コースを開く・戻る)と、ホームページの決まりで全画面はいったん解除されるので、
+// 「全画面にしている」ことを覚えておき、切り替えた先で最初にタップしたときに、自動で全画面に戻す。
 (function () {
   var root = document.documentElement;
   if (!document.fullscreenEnabled || !root.requestFullscreen) return;
+  var KEY = 'gomi_fs';
+  function wanted() { try { return sessionStorage.getItem(KEY) === '1'; } catch (e) { return false; } }
+  function want(on) { try { if (on) sessionStorage.setItem(KEY, '1'); else sessionStorage.removeItem(KEY); } catch (e) {} }
+  function enter() { var p = root.requestFullscreen({ navigationUI: 'hide' }); if (p && p.catch) p.catch(function () {}); }
+  var leaving = false;
+  window.addEventListener('pagehide', function () { leaving = true; });
+  window.addEventListener('pageshow', function () { leaving = false; });
+  // 切り替えた先の画面で、最初のタップ(どこでも)で全画面に戻す。タップした操作もそのまま行われる
+  if (window.matchMedia && window.matchMedia('(min-width:600px) and (min-height:500px)').matches) {
+    document.addEventListener('click', function (e) {
+      if (!wanted() || document.fullscreenElement) return;
+      if (e.target && e.target.closest && e.target.closest('#bFs')) return;
+      enter();
+    }, true);
+  }
+  // 使う人が全画面をやめた場合(戻る操作など)は、覚えを消す。画面の切り替えで外れた場合は残す
+  document.addEventListener('fullscreenchange', function () {
+    if (!document.fullscreenElement) setTimeout(function () { if (!document.fullscreenElement && !leaving) want(false); }, 1000);
+  });
   var menu = document.getElementById('topMenuBtn') || document.querySelector('header .menu-toggle');
   if (!menu || document.getElementById('bFs')) return;
   var isTop = menu.id === 'topMenuBtn';
@@ -33,8 +53,8 @@
   function draw() { var on = !!document.fullscreenElement; b.innerHTML = on ? CLOSE : OPEN; b.setAttribute('aria-label', on ? '全画面をやめる' : '全画面表示'); }
   b.addEventListener('click', function (e) {
     e.stopPropagation();
-    var p = document.fullscreenElement ? document.exitFullscreen() : root.requestFullscreen({ navigationUI: 'hide' });
-    if (p && p.catch) p.catch(function () {});
+    if (document.fullscreenElement) { want(false); var p = document.exitFullscreen(); if (p && p.catch) p.catch(function () {}); }
+    else { want(true); enter(); }
   });
   document.addEventListener('fullscreenchange', draw);
   draw();
