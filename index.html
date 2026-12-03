@@ -361,6 +361,7 @@
   .unsent-del-row .hist-item-name { flex: 1; text-align: left; }
   .unsent-del-btn { width: 100%; border: 0; border-radius: 10px; padding: 13px; font-size: 15px; font-weight: 700; font-family: inherit; margin: 8px 0; }
   .unsent-del-btn:disabled { background: #ccc; color: #666; }
+  .unsent-to-delete { display: block; width: 100%; background: #fff; color: #b4341a; border: 1px solid #b4341a; border-radius: 10px; padding: 12px; font-size: 14px; font-weight: 700; font-family: inherit; margin: 10px 0 4px; }
   .hist-box { max-width: 420px; max-height: 80vh; overflow-y: auto; }
   .hist-title { font-size: 16px; font-weight: 700; margin: 0 0 8px; }
   .hist-note { font-size: 12px; color: #777; margin: 0 0 10px; }
@@ -476,8 +477,7 @@
 <button id="topMenuBtn" class="top-menu-btn" aria-label="メニュー">☰</button>
 <div id="topMenuPanel" class="top-menu-panel">
   <button id="topHistoryBtn">過去の記録</button>
-  <button id="unsentBtn">未送信データの確認</button>
-  <button id="unsentDeleteBtn">未送信データの削除</button>
+  <button id="unsentBtn">未送信データ</button>
   <button id="nippouTopBtn">収集日報を入力</button>
   <div class="admin-addr-box">
     アップロード先
@@ -1013,6 +1013,13 @@ function renderHistColorList(overlay, box, result){
       ul.appendChild(histListItem(color, dayCount + "日分 ›", () => renderHistColorDays(overlay, box, result, color, gs)));
     });
     box.appendChild(ul);
+    // 削除は、この画面の中から(間違って押しても、次の画面で選んで確認してから消える)
+    const toDelete = document.createElement("button");
+    toDelete.type = "button";
+    toDelete.className = "unsent-to-delete";
+    toDelete.textContent = "データを削除する";
+    toDelete.addEventListener("click", () => { overlay.remove(); openUnsentDelete(); });
+    box.appendChild(toDelete);
   }
   box.appendChild(histActions(overlay, null));
 }
@@ -1365,8 +1372,8 @@ function openUnsentList(){
   overlay.addEventListener("click", (e) => { if (e.target === overlay) overlay.remove(); });
   document.body.appendChild(overlay);
 
-  box.appendChild(histTitle("未送信データ（直近14日）"));
-  const items = collectUnsentDays();
+  box.appendChild(histTitle("未送信データ"));
+  const items = collectUnsentDays(true);
   if (items.length === 0) {
     box.appendChild(histNote("未送信のデータはありません。"));
   } else {
@@ -1381,6 +1388,13 @@ function openUnsentList(){
       ));
     });
     box.appendChild(ul);
+    // 削除は、この画面の中から(間違って押しても、次の画面で選んで確認してから消える)
+    const toDelete = document.createElement("button");
+    toDelete.type = "button";
+    toDelete.className = "unsent-to-delete";
+    toDelete.textContent = "データを削除する";
+    toDelete.addEventListener("click", () => { overlay.remove(); openUnsentDelete(); });
+    box.appendChild(toDelete);
   }
   box.appendChild(histActions(overlay, null));
 }
@@ -1463,7 +1477,7 @@ function openUnsentDelete(){
     });
   });
   box.appendChild(delBtn);
-  box.appendChild(histActions(overlay, null));
+  box.appendChild(histActions(overlay, () => { overlay.remove(); openUnsentList(); }));
 }
 
 async function openTopHistory(preselectColor){
@@ -1521,10 +1535,6 @@ document.getElementById("nippouTopBtn").addEventListener("click", () => {
   const qs = params.toString();
   history.replaceState(null, "", location.pathname + (qs ? "?" + qs : "") + location.hash);
 })();
-document.getElementById("unsentDeleteBtn").addEventListener("click", () => {
-  topMenuPanel.classList.remove("open");
-  openUnsentDelete();
-});
 document.getElementById("unsentBtn").addEventListener("click", () => {
   topMenuPanel.classList.remove("open");
   openUnsentList();
