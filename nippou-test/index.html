@@ -1144,8 +1144,8 @@ async function submitMaintenanceOnly(serverList){
     return;
   }
   statusMsg.className = "status-msg ok";
-  statusMsg.textContent = successCount === list.length ? "メンテナンスを更新しました！" :
-    "更新しました（" + (list.length - successCount) + "台には接続できませんでした）";
+  // メンテナンスはサブPCだけが受け付ける(メインは受け付けない)ので、1台でも保存できれば成功
+  statusMsg.textContent = "メンテナンスを更新しました！";
   const okServer = list[results.findIndex(Boolean)];
   if (okServer) syncAppSettings(okServer);
 }
