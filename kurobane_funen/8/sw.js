@@ -1,6 +1,6 @@
 const CACHE_NAME = "gomi-app-kurobane_funen-8-1792978712";
 const CACHE_PREFIX = "gomi-app-kurobane_funen-8-";
-const ASSETS = ["./", "index.html", "manifest.json", "icon.png", "../../style.css?v=1796342087", "../../app.js?v=1796342087"];
+const ASSETS = ["./", "index.html", "manifest.json", "icon.png", "../../style.css?v=1796343006", "../../app.js?v=1796343006"];
 
 self.addEventListener("install", (event) => {
   event.waitUntil(

@@ -152,6 +152,16 @@
     margin: 28px auto 0;
     text-align: center;
   }
+  /* 裏モードのときは、背景をダークグレーにして「裏」らしくする */
+  body.ura { background: #26262b; color: #f0f0f2; }
+  body.ura a.card { background-image: linear-gradient(#3a3a42, #3a3a42) !important; color: #f4f4f6; border-color: #4c4c56; }
+  body.ura a.card .card-title small { color: #c4c4cd; }
+  body.ura a.card::after { color: #8d8d99; }
+  body.ura .region-btn { background: #3a3a42; color: #d6d6de; }
+  body.ura .region-btn.active { background: #f0f0f2; color: #222; }
+  body.ura .tagline { background: #47292a; color: #ffb9ac; }
+  body.ura .top-menu-btn, body.ura #bFs { background: #3a3a42 !important; color: #f4f4f6 !important; border-color: #55555f !important; }
+  body.ura .version-tag { color: #b0b0ba; }
   .version-tag {
     font-size: 12px;
     color: #888;
@@ -538,7 +548,7 @@
   <p class="version-tag" id="versionTag"></p>
 </div>
 <script>
-const TOP_VERSION = "v8.3";
+const TOP_VERSION = "v8.4";
 document.getElementById("versionTag").textContent = TOP_VERSION;
 
 (function(){
@@ -1577,7 +1587,7 @@ document.getElementById("updateBtn").addEventListener("click", async () => {
   function todayStr(){ var d = new Date(); return d.getFullYear() + '-' + ('0' + (d.getMonth() + 1)).slice(-2) + '-' + ('0' + d.getDate()).slice(-2); }
   // 裏モードは、その日だけ有効（次の日には、自動で解除。保存する値＝有効にした日付。古い形式の「1」は、今日の分として扱う）
   function isOn(){ try { var v = localStorage.getItem(KEY); if (!v) return false; var t = todayStr(); if (v === '1') { localStorage.setItem(KEY, t); return true; } if (v === t) return true; localStorage.removeItem(KEY); return false; } catch (e) { return false; } }
-  function apply(){ box.style.display = isOn() ? '' : 'none'; var ub = document.getElementById('uraOffBtn'); if (ub) ub.style.display = isOn() ? '' : 'none'; }
+  function apply(){ document.body.classList.toggle('ura', isOn()); box.style.display = isOn() ? '' : 'none'; var ub = document.getElementById('uraOffBtn'); if (ub) ub.style.display = isOn() ? '' : 'none'; }
   function sha(s){ return crypto.subtle.digest('SHA-256', new TextEncoder().encode('gomi-navi:' + s)).then(function(b){ return Array.prototype.map.call(new Uint8Array(b), function(x){ return ('0' + x.toString(16)).slice(-2); }).join(''); }); }
 
 
@@ -1776,6 +1786,7 @@ document.getElementById("updateBtn").addEventListener("click", async () => {
   }
   vt.style.cssText += ';-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;cursor:default';
   apply();
+  window.addEventListener('pageshow', apply);
   // トップのメニューの「裏モードを終了」
   var uraOff = document.getElementById('uraOffBtn');
   if (uraOff) uraOff.addEventListener('click', function(){

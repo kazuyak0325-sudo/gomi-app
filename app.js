@@ -1,6 +1,12 @@
 // 青コース・容プラ(青)のページには目印を付ける(収集済みの色を、style.cssで青用の濃い色にする)
 if (typeof COURSE_ID === "string" && /^(youpura_)?ao-/.test(COURSE_ID)) document.body.classList.add("course-ao");
 
+// 裏モード(その日だけ有効)のときは、コースの画面も背景をダークグレーにする
+(function(){
+  function check(){ var on = false; try { var v = localStorage.getItem("gomi_admin_nav"), d = new Date(), t = d.getFullYear() + "-" + ("0" + (d.getMonth() + 1)).slice(-2) + "-" + ("0" + d.getDate()).slice(-2); on = v === "1" || v === t; } catch (e) {} document.body.classList.toggle("ura", on); }
+  check(); window.addEventListener("pageshow", check);
+})();
+
 let tapAudioCtx = null;
 function playTapSound(){
   try {

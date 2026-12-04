@@ -680,3 +680,10 @@ body.course-ao .item.done .time.filled { color: #0b3d77; }
 /* ヘッダーの白い文字に影を付けて、明るい色（黄など）の上でも読みやすくする */
 header { text-shadow: 0 1px 3px rgba(0,0,0,0.45); }
 header .menu-panel, header .past-data-banner, header #filter { text-shadow: none; }
+
+/* 裏モード: コースの画面もダークグレーに(収集済み・色分けの行は、今の明るい色のまま文字を濃くする) */
+body.ura { background: #26262b; }
+body.ura main .item:not(.done):not(.group-a):not(.group-b) { background: #34343c; border-color: #4a4a54; color: #f0f0f2; }
+body.ura main .item:not(.done):not(.group-a):not(.group-b) .no,
+body.ura main .item:not(.done):not(.group-a):not(.group-b) small { color: #b9b9c4; }
+body.ura main .item.done, body.ura main .item.group-a, body.ura main .item.group-b { color: #221f28; }
