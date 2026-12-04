@@ -1,6 +1,6 @@
 ﻿const CACHE_NAME = "gomi-app-youpura_murasaki-nishi-1793777155";
 const CACHE_PREFIX = "gomi-app-youpura_murasaki-nishi-";
-const ASSETS = ["./", "index.html", "manifest.json", "icon.png", "../../style.css?v=1796343006", "../../app.js?v=1796343006"];
+const ASSETS = ["./", "index.html", "manifest.json", "icon.png", "../../style.css?v=1796343444", "../../app.js?v=1796343444"];
 
 self.addEventListener("install", (event) => {
   event.waitUntil(
