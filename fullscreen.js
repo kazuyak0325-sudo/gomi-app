@@ -6,6 +6,9 @@
   var root = document.documentElement;
   if (!document.fullscreenEnabled || !root.requestFullscreen) return;
   var KEY = 'gomi_fs';
+  // Windowsのタブレットは、文字の拡大設定で画面の高さが小さく計算されることがあるので、大きさに関係なく出す
+  var WIN = /Windows/.test(navigator.userAgent);
+  function wide(css) { return WIN ? css : '@media (min-width:600px) and (min-height:500px){' + css + '}'; }
   function wanted() { try { return sessionStorage.getItem(KEY) === '1'; } catch (e) { return false; } }
   function want(on) { try { if (on) sessionStorage.setItem(KEY, '1'); else sessionStorage.removeItem(KEY); } catch (e) {} }
   function enter() { var p = root.requestFullscreen({ navigationUI: 'hide' }); if (p && p.catch) p.catch(function () {}); }
@@ -13,7 +16,7 @@
   window.addEventListener('pagehide', function () { leaving = true; });
   window.addEventListener('pageshow', function () { leaving = false; });
   // 切り替えた先の画面で、最初のタップ(どこでも)で全画面に戻す。タップした操作もそのまま行われる
-  if (window.matchMedia && window.matchMedia('(min-width:600px) and (min-height:500px)').matches) {
+  if (WIN || (window.matchMedia && window.matchMedia('(min-width:600px) and (min-height:500px)').matches)) {
     document.addEventListener('click', function (e) {
       if (!wanted() || document.fullscreenElement) return;
       if (e.target && e.target.closest && e.target.closest('#bFs')) return;
@@ -45,8 +48,8 @@
     + '#fsStat .off{background:#d32f2f;color:#fff;border-radius:8px;padding:2px 8px;text-shadow:none}'
     + (isTop ? '#fsStat{position:fixed;top:calc(22px + env(safe-area-inset-top, 0px));right:114px;color:#333;background:rgba(255,255,255,0.9);border-radius:8px;padding:2px 8px;z-index:20}'
              : (inRow ? '' : '#fsStat{position:absolute;top:calc(20px + env(safe-area-inset-top, 0px));right:114px;color:var(--accent-contrast,#fff)}'))
-    + '@media (min-width:600px) and (min-height:500px){#bFs{display:inline-flex}#fsStat.on{display:flex}'
-    + (!isTop && !inRow ? 'header h1{padding-right:104px}' : '') + '}';
+    + wide('#bFs{display:inline-flex}#fsStat.on{display:flex}'
+    + (!isTop && !inRow ? 'header h1{padding-right:104px}' : ''));
   document.head.appendChild(st);
 
   var b = document.createElement('button'); b.id = 'bFs'; b.type = 'button';
