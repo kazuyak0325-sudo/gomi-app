@@ -1,4 +1,4 @@
-const CACHE_NAME = "gomi-app-top-v13";
+const CACHE_NAME = "gomi-app-top-v14";
 const CACHE_PREFIX = "gomi-app-top-";
 const ASSETS = ["./", "index.html", "icon.png", "nippou-test/", "nippou-test/index.html", "fullscreen.js?v=3", "ura.js?v=1"];
 const NETWORK_TIMEOUT_MS = 3000;

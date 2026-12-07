@@ -802,14 +802,48 @@ async function precacheAllCourses(){
       .catch(() => {})
   );
   await Promise.all(jobs);
-  try { localStorage.setItem("gomi_precache_date", new Date().toDateString()); } catch (e) {}
+  // 登録済みのコースは、登録し直しても保存し直されないので、足りない分をここで入れる
+  const dirs = [""];
+  Object.keys(COURSE_SCHEDULES).forEach((color) => {
+    dirs.push(color + "/");
+    COURSE_SCHEDULES[color].forEach((schedule) => dirs.push(color + "/" + schedule + "/"));
+  });
+  dirs.push("kurobane_funen/course/");
+  if (await refillCourseCaches(dirs)) {
+    try { localStorage.setItem("gomi_precache_date2", new Date().toDateString()); } catch (e) {}
+  }
+}
+
+// 各ページの sw.js に書かれた「保存するファイル」のうち、端末に無いものを保存する
+async function refillCourseCaches(dirs){
+  if (!("caches" in window)) return true;
+  let ok = true;
+  const one = async (dir) => {
+    try {
+      const res = await fetch(dir + "sw.js", { cache: "no-store" });
+      if (!res.ok) return;
+      const text = await res.text();
+      const name = /const CACHE_NAME = "([^"]+)"/.exec(text);
+      const list = /const ASSETS = (\[[^\]]*\]);/.exec(text);
+      if (!name || !list) return;
+      const cache = await caches.open(name[1]);
+      const base = new URL(dir || "./", location.href);
+      for (const a of JSON.parse(list[1])) {
+        const url = new URL(a, base).href;
+        if (await cache.match(url)) continue;
+        await cache.add(url).catch(() => { ok = false; });
+      }
+    } catch (e) { ok = false; }
+  };
+  for (let i = 0; i < dirs.length; i += 6) await Promise.all(dirs.slice(i, i + 6).map(one));
+  return ok;
 }
 
 if ("serviceWorker" in navigator) {
   window.addEventListener("load", () => {
     navigator.serviceWorker.register("sw.js").catch(() => {});
     let last = null;
-    try { last = localStorage.getItem("gomi_precache_date"); } catch (e) {}
+    try { last = localStorage.getItem("gomi_precache_date2"); } catch (e) {}
     if (last !== new Date().toDateString()) {
       precacheAllCourses();
     }
@@ -1566,14 +1600,14 @@ document.getElementById("updateBtn").addEventListener("click", async () => {
   try {
     if ("serviceWorker" in navigator) {
       const regs = await navigator.serviceWorker.getRegistrations();
-      await Promise.all(regs.map(r => r.unregister()));
+      await Promise.all(regs.filter(r => r.scope.indexOf("/gomi-app/") >= 0).map(r => r.unregister()));
     }
     if ("caches" in window) {
       const keys = await caches.keys();
-      await Promise.all(keys.map(k => caches.delete(k)));
+      await Promise.all(keys.filter(k => k.indexOf("gomi-app-") === 0).map(k => caches.delete(k)));
     }
   } catch (e) {}
-  try { localStorage.removeItem("gomi_precache_date"); } catch (e) {}
+  try { localStorage.removeItem("gomi_precache_date2"); } catch (e) {}
   try { sessionStorage.setItem("gomi_just_updated", "1"); } catch (e) {}
   location.reload();
 });
