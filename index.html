@@ -803,14 +803,73 @@ async function precacheAllCourses(){
   );
   await Promise.all(jobs);
   // 登録済みのコースは、登録し直しても保存し直されないので、足りない分をここで入れる
+  if (await refillCourseCaches(courseDirs())) {
+    try { localStorage.setItem("gomi_precache_date2", new Date().toDateString()); } catch (e) {}
+  }
+}
+
+// 保存しておくページの一覧("" はトップ)
+function courseDirs(){
   const dirs = [""];
   Object.keys(COURSE_SCHEDULES).forEach((color) => {
     dirs.push(color + "/");
     COURSE_SCHEDULES[color].forEach((schedule) => dirs.push(color + "/" + schedule + "/"));
   });
   dirs.push("kurobane_funen/course/");
-  if (await refillCourseCaches(dirs)) {
-    try { localStorage.setItem("gomi_precache_date2", new Date().toDateString()); } catch (e) {}
+  return dirs;
+}
+
+// 圏外で使える状態か。実際に端末に保存されている中身を調べる(圏外でも調べられる)
+async function isOfflineReady(){
+  if (!("caches" in window) || !("serviceWorker" in navigator)) return false;
+  try {
+    const reg = await navigator.serviceWorker.getRegistration("./");
+    if (!reg || !reg.active) return false;
+    const has = async (u) => !!(await caches.match(u.href));
+    for (const u of ["./", "index.html", "nippou-test/index.html"]) {
+      if (!(await has(new URL(u, location.href)))) return false;
+    }
+    for (const dir of courseDirs()) {
+      if (!dir) continue;
+      const base = new URL(dir, location.href);
+      const page = await caches.match(new URL("index.html", base).href);
+      if (!page || !(await has(base))) return false;
+      const text = await page.text();
+      for (const m of text.matchAll(/(?:src|href)="((?:\.\.\/)+(?:app\.js|style\.css)\?v=\d+)"/g)) {
+        if (!(await has(new URL(m[1], base)))) return false;
+      }
+    }
+    return true;
+  } catch (e) { return false; }
+}
+
+// 左上の「✓ 準備OK」は、保存がそろっているときだけ出す
+async function showReadyBadge(){
+  const ok = await isOfflineReady();
+  let el = document.getElementById("readyBadge");
+  if (!el) {
+    el = document.createElement("div");
+    el.id = "readyBadge";
+    el.textContent = "✓ 準備OK";
+    el.style.cssText = "position:fixed;left:12px;top:calc(16px + env(safe-area-inset-top, 0px));z-index:20;background:#2e7d32;color:#fff;font-size:13px;font-weight:700;border-radius:999px;padding:5px 12px;display:none";
+    document.body.appendChild(el);
+  }
+  el.style.display = ok ? "block" : "none";
+  return ok;
+}
+
+async function prepareOffline(){
+  const ready = await showReadyBadge();
+  let last = null;
+  try { last = localStorage.getItem("gomi_precache_date2"); } catch (e) {}
+  // 1日1回と、足りないものがあるときに、保存し直す
+  if (ready && last === new Date().toDateString()) return;
+  if (!navigator.onLine) return;
+  await precacheAllCourses();
+  // 初めてのときは、保存が終わるまで少し時間がかかるので、何回か確かめる
+  for (let i = 0; i < 40; i++) {
+    if (await showReadyBadge()) return;
+    await new Promise((r) => setTimeout(r, 3000));
   }
 }
 
@@ -842,12 +901,10 @@ async function refillCourseCaches(dirs){
 if ("serviceWorker" in navigator) {
   window.addEventListener("load", () => {
     navigator.serviceWorker.register("sw.js").catch(() => {});
-    let last = null;
-    try { last = localStorage.getItem("gomi_precache_date2"); } catch (e) {}
-    if (last !== new Date().toDateString()) {
-      precacheAllCourses();
-    }
+    prepareOffline();
   });
+  window.addEventListener("online", () => prepareOffline());
+  document.addEventListener("visibilitychange", () => { if (!document.hidden) showReadyBadge(); });
 }
 
 const HIST_CACHE_KEY = "gomi_history_cache";
