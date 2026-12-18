@@ -1,5 +1,6 @@
 // 青コース・容プラ(青)のページには目印を付ける(収集済みの色を、style.cssで青用の濃い色にする)
 if (typeof COURSE_ID === "string" && /^(youpura_)?ao-/.test(COURSE_ID)) document.body.classList.add("course-ao");
+if (typeof COURSE_ID === "string" && /^kuro-/.test(COURSE_ID)) document.body.classList.add("course-kuro");
 
 // 裏モード(その日だけ有効)のときは、コースの画面も背景をダークグレーにする
 (function(){

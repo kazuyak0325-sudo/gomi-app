@@ -687,3 +687,8 @@ body.ura main .item:not(.done):not(.group-a):not(.group-b) { background: #34343c
 body.ura main .item:not(.done):not(.group-a):not(.group-b) .no,
 body.ura main .item:not(.done):not(.group-a):not(.group-b) small { color: #b9b9c4; }
 body.ura main .item.done, body.ura main .item.group-a, body.ura main .item.group-b { color: #221f28; }
+/* 黒コース: 収集済みを濃い灰色＋枠にする(要望) */
+body.course-kuro .item.done { background: #c2c2c2; border-color: #555555; box-shadow: inset 0 0 0 1px #555555; }
+body.course-kuro .item.done .no,
+body.course-kuro .item.done small,
+body.course-kuro .item.done .time.filled { color: #222222; }
