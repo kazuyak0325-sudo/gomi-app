@@ -1,7 +1,7 @@
 const CACHE_NAME = "gomi-app-kiiro-picker-v1";
 const CACHE_PREFIX = "gomi-app-kiiro-picker-";
 const ASSETS = ["./", "index.html", "icon.png"];
-const NETWORK_TIMEOUT_MS = 3000;
+const NETWORK_TIMEOUT_MS = 1200;
 
 self.addEventListener("install", (event) => {
   event.waitUntil(

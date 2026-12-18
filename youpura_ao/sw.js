@@ -1,7 +1,7 @@
 const CACHE_NAME = "gomi-app-youpura_ao-picker-v1";
 const CACHE_PREFIX = "gomi-app-youpura_ao-picker-";
 const ASSETS = ["./", "index.html", "icon.png"];
-const NETWORK_TIMEOUT_MS = 3000;
+const NETWORK_TIMEOUT_MS = 1200;
 
 self.addEventListener("install", (event) => {
   event.waitUntil(
