@@ -843,7 +843,7 @@ function mkStepperBtn(label, onClick){
   return b;
 }
 
-const RED_NO_FROM = { "youpura_kiiro-higashi": 283, "youpura_murasaki-higashi": 223 };
+const RED_NO_FROM = { "youpura_kiiro-higashi": 284, "youpura_murasaki-higashi": 223 };
 
 // 黒羽・湯津上 不燃コースは1コースを2台で分担しており、番号のこの位置から
 // 2台目の担当に切り替わる(元のExcelでの色分けの境目と一致)。
