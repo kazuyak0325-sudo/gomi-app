@@ -692,3 +692,8 @@ body.course-kuro .item.done { background: #c2c2c2; border-color: #555555; box-sh
 body.course-kuro .item.done .no,
 body.course-kuro .item.done small,
 body.course-kuro .item.done .time.filled { color: #222222; }
+/* 紫コース: 収集済みを濃い紫＋枠にする(要望) */
+body.course-murasaki .item.done { background: #cdbbee; border-color: #4b2e83; box-shadow: inset 0 0 0 1px #4b2e83; }
+body.course-murasaki .item.done .no,
+body.course-murasaki .item.done small,
+body.course-murasaki .item.done .time.filled { color: #2a1553; }
