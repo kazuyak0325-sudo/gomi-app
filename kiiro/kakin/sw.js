@@ -1,6 +1,6 @@
-﻿const CACHE_NAME = "gomi-app-kiiro-kakin-1797577876";
+﻿const CACHE_NAME = "gomi-app-kiiro-kakin-1797921833";
 const CACHE_PREFIX = "gomi-app-kiiro-kakin-";
-const ASSETS = ["./", "index.html", "manifest.json", "icon.png", "../../style.css?v=1797577876", "../../app.js?v=1797577876"];
+const ASSETS = ["./", "index.html", "manifest.json", "icon.png", "../../style.css?v=1797921833", "../../app.js?v=1797921833"];
 const NETWORK_TIMEOUT_MS = 1200;
 
 self.addEventListener("install", (event) => {

@@ -13,7 +13,7 @@
 <meta name="apple-mobile-web-app-title" content="黄コース（火・金）">
 <meta name="theme-color" content="#ffc83d">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+JP:wght@400;500;700&family=JetBrains+Mono:wght@500;700&display=swap">
-<link rel="stylesheet" href="../../style.css?v=1797577876">
+<link rel="stylesheet" href="../../style.css?v=1797921833">
 <style>
   :root { --accent: #ffc83d; --accent-contrast: #ffffff; --surface-done: #fff2cc; --done-text: #8a6d1f; }
 </style>
@@ -112,39 +112,40 @@ const DEFAULT_STATIONS = [
   {no:68,st:"1335",map:"144-G-5",target:"2つ並んでいる"},
   {no:69,st:"1329",map:"144-H-5",target:"墓地　ﾊﾞｯｸ"},
   {no:70,st:"1328",map:"143-I-4",target:"農家の前"},
-  {no:71,st:"1362",map:"151-J-2",target:"農家の横"},
-  {no:72,st:"1357",map:"152-E-5",target:"ﾄｳﾓﾛｺｼ畑前ST"},
-  {no:73,st:"1372",map:"157-F-3",target:"佐久山ﾌｧﾐﾏ先ST"},
-  {no:74,st:"1374",map:"157-I-5",target:"武藤酒店先ﾊﾞｯｸ"},
-  {no:75,st:"1359",map:"153-A-2",target:"きみのゆ上り坂緑"},
-  {no:76,st:"1360",map:"153-B-1",target:"前坂信号手前　右"},
-  {no:77,st:"1550",map:"153-F-5",target:"平山公民館"},
-  {no:78,st:"1549",map:"158-G-1",target:"墓地前"},
-  {no:79,st:"1380",map:"158-J-2",target:"千成ｺﾞﾙﾌ入口"},
-  {no:80,st:"1365",map:"155-A-3",target:"ふれあいの丘"},
-  {no:81,st:"1379",map:"158-J-4",target:"田んぼ沿い1"},
-  {no:82,st:"1378",map:"158-H-4",target:"田んぼ沿い2"},
-  {no:83,st:"1377",map:"158-F-4",target:"田んぼ沿い3"},
-  {no:84,st:"1376",map:"158-C-3",target:"田んぼ沿い4"},
-  {no:85,st:"1373",map:"157-J-1",target:"田んぼ沿い5"},
-  {no:86,st:"1375",map:"158-B-3",target:"琵琶池GC"},
-  {no:87,st:"1387",map:"161-H-4",target:"琵琶池公民館"},
-  {no:88,st:"1381",map:"159-C-2",target:"上天梅ﾊﾞｽ停ﾌﾞﾛｯｸ"},
-  {no:89,st:"1382",map:"159-F-3",target:"下天梅鉄のｶｺﾞ"},
-  {no:90,st:"1383",map:"160-B-3",target:"種入伊藤家畑ST"},
-  {no:91,st:"1384",map:"160-E-3",target:"清水建設　先ST"},
-  {no:92,st:"1385",map:"160-E-2",target:"ｶﾞｰﾄﾞﾚｰﾙ市境ST"},
-  {no:93,st:"1386",map:"160-A-1",target:"柴山　土手のかげ"},
-  {no:94,st:"875",map:"155-F-5",target:"ｺﾞﾙﾌ場うら"},
-  {no:95,st:"1367",map:"155-G-2",target:"砂利P"},
-  {no:96,st:"1366",map:"115-F-1",target:"西村板金手前"},
-  {no:97,st:"1368",map:"155-H-2",target:"鳥居先"},
-  {no:98,st:"1369",map:"155-I-2",target:"出ない　資源"},
-  {no:99,st:"1371",map:"156-C-3",target:"坂Uﾀｰﾝ"},
-  {no:100,st:"1370",map:"155-J-2",target:"福原信号手前"},
-  {no:101,st:"1364",map:"155-A-1",target:"八幡宮手前"}
+  {no:71,st:"1327",map:"143-H-5",target:"田んぼ沿い"},
+  {no:72,st:"1362",map:"151-J-2",target:"農家の横"},
+  {no:73,st:"1357",map:"152-E-5",target:"ﾄｳﾓﾛｺｼ畑前ST"},
+  {no:74,st:"1372",map:"157-F-3",target:"佐久山ﾌｧﾐﾏ先ST"},
+  {no:75,st:"1374",map:"157-I-5",target:"武藤酒店先ﾊﾞｯｸ"},
+  {no:76,st:"1359",map:"153-A-2",target:"きみのゆ上り坂緑"},
+  {no:77,st:"1360",map:"153-B-1",target:"前坂信号手前　右"},
+  {no:78,st:"1550",map:"153-F-5",target:"平山公民館"},
+  {no:79,st:"1549",map:"158-G-1",target:"墓地前"},
+  {no:80,st:"1380",map:"158-J-2",target:"千成ｺﾞﾙﾌ入口"},
+  {no:81,st:"1365",map:"155-A-3",target:"ふれあいの丘"},
+  {no:82,st:"1379",map:"158-J-4",target:"田んぼ沿い1"},
+  {no:83,st:"1378",map:"158-H-4",target:"田んぼ沿い2"},
+  {no:84,st:"1377",map:"158-F-4",target:"田んぼ沿い3"},
+  {no:85,st:"1376",map:"158-C-3",target:"田んぼ沿い4"},
+  {no:86,st:"1373",map:"157-J-1",target:"田んぼ沿い5"},
+  {no:87,st:"1375",map:"158-B-3",target:"琵琶池GC"},
+  {no:88,st:"1387",map:"161-H-4",target:"琵琶池公民館"},
+  {no:89,st:"1381",map:"159-C-2",target:"上天梅ﾊﾞｽ停ﾌﾞﾛｯｸ"},
+  {no:90,st:"1382",map:"159-F-3",target:"下天梅鉄のｶｺﾞ"},
+  {no:91,st:"1383",map:"160-B-3",target:"種入伊藤家畑ST"},
+  {no:92,st:"1384",map:"160-E-3",target:"清水建設　先ST"},
+  {no:93,st:"1385",map:"160-E-2",target:"ｶﾞｰﾄﾞﾚｰﾙ市境ST"},
+  {no:94,st:"1386",map:"160-A-1",target:"柴山　土手のかげ"},
+  {no:95,st:"875",map:"155-F-5",target:"ｺﾞﾙﾌ場うら"},
+  {no:96,st:"1367",map:"155-G-2",target:"砂利P"},
+  {no:97,st:"1366",map:"115-F-1",target:"西村板金手前"},
+  {no:98,st:"1368",map:"155-H-2",target:"鳥居先"},
+  {no:99,st:"1369",map:"155-I-2",target:"出ない　資源"},
+  {no:100,st:"1371",map:"156-C-3",target:"坂Uﾀｰﾝ"},
+  {no:101,st:"1370",map:"155-J-2",target:"福原信号手前"},
+  {no:102,st:"1364",map:"155-A-1",target:"八幡宮手前"}
 ];
 </script>
-<script src="../../app.js?v=1797577876"></script>
+<script src="../../app.js?v=1797921833"></script>
 </body>
 </html>
