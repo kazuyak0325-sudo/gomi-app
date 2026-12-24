@@ -1,4 +1,4 @@
-const CACHE_NAME = "gomi-app-kuro-getsumoku-1789966168";
+const CACHE_NAME = "gomi-app-kuro-getsumoku-1798090703";
 const CACHE_PREFIX = "gomi-app-kuro-getsumoku-";
 const ASSETS = ["./", "index.html", "manifest.json", "icon.png", "../../style.css?v=1796343444", "../../app.js?v=1796343444"];
 const NETWORK_TIMEOUT_MS = 1200;
