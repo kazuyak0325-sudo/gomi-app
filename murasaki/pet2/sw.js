@@ -1,4 +1,4 @@
-const CACHE_NAME = "gomi-app-murasaki-pet2-1790222860";
+const CACHE_NAME = "gomi-app-murasaki-pet2-1798181267";
 const CACHE_PREFIX = "gomi-app-murasaki-pet2-";
 const ASSETS = ["./", "index.html", "manifest.json", "icon.png", "../../style.css?v=1796343444", "../../app.js?v=1796343444", "../../pet-icon.png"];
 const NETWORK_TIMEOUT_MS = 1200;
